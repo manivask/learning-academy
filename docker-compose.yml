@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: learning-academy-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-academy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_password}
+      POSTGRES_DB: ${POSTGRES_DB:-learning_academy}
+    volumes:
+      - /data/learning-academy/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-academy} -d ${POSTGRES_DB:-learning_academy}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - academy-net
+
+  learning-academy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: learning-academy
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5023:5023"
+    environment:
+      NODE_ENV: production
+      PORT: 5023
+      DATABASE_URL: postgresql://${POSTGRES_USER:-academy}:${POSTGRES_PASSWORD:-change_me_strong_password}@postgres:5432/${POSTGRES_DB:-learning_academy}?schema=public
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-https://genaisprout.com}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-replace-with-openssl-rand-base64-32}
+      AGENT_WATCHER_ENABLED: ${AGENT_WATCHER_ENABLED:-true}
+      AGENT_INTERVAL_MS: ${AGENT_INTERVAL_MS:-120000}
+    volumes:
+      - /data/learning-academy/uploads:/app/uploads
+    networks:
+      - academy-net
+
+networks:
+  academy-net:
+    driver: bridge

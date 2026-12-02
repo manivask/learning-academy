@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model User {
+  id                String       @id @default(cuid())
+  name              String
+  email             String       @unique
+  passwordHash      String       @map("password_hash")
+  role              Role         @default(STUDENT)
+  emailVerified     Boolean      @default(false) @map("email_verified")
+  verificationToken String?      @map("verification_token")
+  resetToken        String?      @map("reset_token")
+  resetTokenExpiry  DateTime?    @map("reset_token_expiry")
+  parentEmail       String?      @map("parent_email")
+  bio               String?
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  enrollments       Enrollment[]
+  requests          Request[]
+
+  @@map("users")
+}
+
+model Course {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  title         String
+  subtitle      String
+  description   String
+  category      String
+  level         String
+  duration      String
+  image         String
+  lessons       Int
+  instructor    String       @default("Manivasagam Karunakaran")
+  rating        Float        @default(4.9)
+  studentsCount Int          @default(140) @map("students_count")
+  outcomes      Json         @default("[]")
+  curriculum    Json         @default("[]")
+  linkedApp     String?      @map("linked_app")
+  featured      Boolean      @default(false)
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  enrollments   Enrollment[]
+
+  @@map("courses")
+}
+
+model Enrollment {
+  id               String   @id @default(cuid())
+  userId           String   @map("user_id")
+  courseId         String   @map("course_id")
+  progress         Int      @default(0)
+  completedLessons Json     @default("[]") @map("completed_lessons")
+  enrolledAt       DateTime @default(now()) @map("enrolled_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model Request {
+  id              String   @id @default(cuid())
+  ticketId        String   @unique @map("ticket_id")
+  userId          String?  @map("user_id")
+  name            String
+  email           String
+  category        String
+  subject         String
+  message         String
+  priority        String   @default("Medium")
+  status          String   @default("New")
+  agentDraft      String?  @map("agent_draft")
+  agentConfidence Float?   @map("agent_confidence")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  replies   Reply[]
+  agentLogs AgentLog[]
+
+  @@index([status])
+  @@index([category])
+  @@index([email])
+  @@map("requests")
+}
+
+model Reply {
+  id         String   @id @default(cuid())
+  requestId  String   @map("request_id")
+  senderType String   @map("sender_type")
+  senderName String   @default("Team GenAI Sprout") @map("sender_name")
+  message    String
+  isDraft    Boolean  @default(false) @map("is_draft")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+  @@map("replies")
+}
+
+model AgentLog {
+  id         String   @id @default(cuid())
+  requestId  String?  @map("request_id")
+  action     String
+  details    String
+  confidence Float?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  request Request? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("agent_logs")
+}
+
+model Faq {
+  id               String   @id @default(cuid())
+  question         String
+  answer           String
+  category         String
+  approved         Boolean  @default(false)
+  suggestedByAgent Boolean  @default(false) @map("suggested_by_agent")
+  sourceKeywords   String?  @map("source_keywords")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("faqs")
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("app_settings")
+}
