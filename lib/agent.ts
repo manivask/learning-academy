@@ -22,7 +22,7 @@ const KEYWORD_PLAYBOOKS: Array<{
     confidence: 0.94,
     guidance:
       'Our Tamil Heritage Portal and Thirukkural Search engine index all 1,330 couplets across Aram, Porul, and Inbam with Keyword, Smart, and Semantic search modes. Kids and parents can also explore audio pronunciation and cultural timelines directly inside the Tamil Heritage & Thirukkural track.',
-    followUp: 'Would you like me to share the direct starter lesson for your child’s age group or help set up a Family Plan profile?',
+    followUp: 'Would you like me to share a starter lesson for your child’s age group?',
   },
   {
     topic: 'AI Video Creation & Solar Shorts',
@@ -57,12 +57,12 @@ const KEYWORD_PLAYBOOKS: Array<{
     followUp: 'Would you like a walkthrough on connecting personal fitness goals or setting up a family wellness challenge?',
   },
   {
-    topic: 'Admissions, Pricing & Parent Access',
-    keywords: ['price', 'pricing', 'plan', 'family', 'admission', 'enroll', 'parent', 'cost', 'free', 'pro', 'certificate'],
+    topic: 'Admissions & Parent Access',
+    keywords: ['admission', 'enroll', 'parent', 'family', 'certificate'],
     confidence: 0.95,
     guidance:
-      'We offer three transparent tiers: Free Explorer ($0/forever with starter courses & live lab previews), Pro Learner ($19/mo for all 8+ courses, labs & certificates), and Family Plan ($34/mo for up to 4 learners with Parent Progress Digests). You can enroll in starter courses right from the Courses page.',
-    followUp: 'How many learners are joining in your household, and which subject track excites you most?',
+      'Explore the course catalog to find a learning path that fits your interests. Students can also link a parent email in their dashboard to share course and progress updates. Contact the academy for current enrollment information.',
+    followUp: 'Which subject track are you interested in, and what would you like to learn?',
   },
   {
     topic: 'Account, Login & Technical Support',
@@ -115,7 +115,7 @@ export function generateSmartReply(input: {
         break;
       case 'Admission':
         guidance =
-          'Admissions are open year-round for students, self-paced builders, and families. You can begin immediately on Free Explorer or unlock full home-lab projects with Pro Learner or Family Plan.';
+          'Explore the course catalog to find a learning path that fits your interests. Contact the academy for current enrollment information.';
         followUp = 'Would you like a personalized 4-week study roadmap based on your current background?';
         confidence = 0.88;
         break;
@@ -207,9 +207,9 @@ export async function suggestFaqsFromRequests(): Promise<number> {
     {
       keyword: 'family',
       category: 'Admission',
-      question: 'How do parents monitor what their children are learning on the Family Plan?',
+      question: 'How can parents follow what their children are learning?',
       answer:
-        'Parents can link their email on student profiles or use the Family Plan to view enrolled courses, lesson progress, study timesheets, and support questions across up to 4 learners.',
+        'Students can link a parent email in their dashboard to share course and progress updates.',
     },
     {
       keyword: 'dataprofiler',

@@ -601,7 +601,7 @@ export function UserDashboardClient({
           <div className="card-surface p-6 lg:col-span-7">
             <h2 className="font-heading text-xl font-bold text-navy-900">Profile Settings</h2>
             <p className="mt-1 text-sm text-slate-600">
-              Update your learner details or link a parent email for Family Plan visibility.
+              Update your learner details or link a parent email to share course progress.
             </p>
 
             {profileMsg && (

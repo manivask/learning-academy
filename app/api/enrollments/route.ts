@@ -48,19 +48,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ enrollment: existing, alreadyEnrolled: true });
     }
 
-    const [enrollment] = await prisma.$transaction([
-      prisma.enrollment.create({
-        data: {
-          userId: session.user.id,
-          courseId,
-          progress: 5,
-        },
-      }),
-      prisma.course.update({
-        where: { id: courseId },
-        data: { studentsCount: { increment: 1 } },
-      }),
-    ]);
+    const enrollment = await prisma.enrollment.create({
+      data: {
+        userId: session.user.id,
+        courseId,
+        progress: 5,
+      },
+    });
 
     return NextResponse.json({ enrollment }, { status: 201 });
   } catch (err) {

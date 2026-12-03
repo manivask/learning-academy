@@ -153,7 +153,7 @@ function LoginForm() {
         <p className="text-center text-sm text-slate-600">
           New to GenAI Sprout Learning Academy?{' '}
           <Link href="/signup" className="font-semibold text-sprout-700 hover:underline">
-            Create a free account
+            Create an account
           </Link>
         </p>
       </div>

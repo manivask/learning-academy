@@ -19,7 +19,7 @@ const NAV_LINKS = [
   { href: '/courses', label: 'Courses' },
   { href: '/apps', label: 'Live Lab' },
   { href: '/about', label: 'About' },
-  { href: '/pricing', label: 'Pricing' },
+  { href: '/benefits', label: 'Learning Benefits' },
   { href: '/contact', label: 'Ask a Question' },
 ];
 
@@ -112,7 +112,7 @@ export function Navbar() {
                 Log In
               </Link>
               <Link href="/signup" className="btn-primary py-2">
-                Join Free
+                Join
               </Link>
             </>
           )}
@@ -197,7 +197,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="btn-primary justify-center"
                 >
-                  Join Free
+                  Join
                 </Link>
               </div>
             )}

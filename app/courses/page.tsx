@@ -11,7 +11,7 @@ export const metadata = {
 
 export default async function CoursesPage() {
   const courses = await prisma.course.findMany({
-    orderBy: [{ featured: 'desc' }, { studentsCount: 'desc' }],
+    orderBy: [{ featured: 'desc' }, { title: 'asc' }],
   });
 
   return (

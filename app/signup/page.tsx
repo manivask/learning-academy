@@ -197,7 +197,7 @@ export default function SignupPage() {
                 </div>
 
                 <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-3">
-                  {loading ? 'Creating Account...' : 'Create Free Account'}
+                  {loading ? 'Creating Account...' : 'Create Account'}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>

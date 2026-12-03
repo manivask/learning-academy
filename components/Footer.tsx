@@ -49,8 +49,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-sprout-400 transition-colors">
-                  Pricing & Family Plan
+                <Link href="/benefits" className="hover:text-sprout-400 transition-colors">
+                  Learning Benefits
                 </Link>
               </li>
               <li>
@@ -78,7 +78,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/signup" className="hover:text-sprout-400 transition-colors">
-                  Create Free Account
+                  Create Account
                 </Link>
               </li>
               <li>

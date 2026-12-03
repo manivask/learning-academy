@@ -16,7 +16,7 @@ GenAI Sprout Learning Academy is a production-ready EdTech platform built with *
 - **Courses (`/courses`, `/courses/[slug]`)**: 8 seeded courses across 5 tracks (*Tamil Heritage & Thirukkural*, *AI & Video Creation*, *Databases & Data*, *Coding & Home Lab*, *Health & Fitness*) with curriculum modules, learning outcomes, and authenticated enrollment.
 - **Our Apps / Live Lab (`/apps`)**: Showcases 11 live home-server apps (*Fitness Tracker, Solar Shorts Agent Studio, DataProfiler, Tamil Heritage Portal, Thirukkural Search, Content Extractor, CPU Monitor, Prompt Generator, Linux Dashboard, DB Dashboard, Timesheet Tracking*).
 - **About Us (`/about`)**: From laptop -> GitHub -> dedicated Intel N95 Ubuntu Docker server (16GB RAM, 477GB NVMe); built with Claude, improved with Gemini, deployed & maintained with Muse Agent.
-- **Pricing (`/pricing`)**: Free Explorer, Pro Learner, and Family Plan with full feature comparison table.
+- **Learning Benefits (`/benefits`)**: Explains the value of guided course paths, live applications, and clear learning outcomes.
 - **Ask a Question (`/contact`)**: Guest & logged-in ticket submission with automatic Ticket ID (`REQ-1001+`), confirmation screen, and priority routing.
 - **Authentication (`/login`, `/signup`, `/verify-email`, `/forgot-password`)**: Bcrypt hashing, JWT sessions, simulated email verification & password reset links logged on server.
 - **User Dashboard (`/dashboard`)**: Protected personal portal with *My Courses*, *My Requests* (full thread + follow-up), *Notifications*, and *Profile Settings*.

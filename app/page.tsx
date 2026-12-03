@@ -7,13 +7,10 @@ import {
   Layers,
   MessageSquare,
   PlayCircle,
-  Server,
-  ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { PLATFORM_STATS, SERVER_SPECS, TESTIMONIALS } from '@/lib/data';
+import { PLATFORM_STATS, SERVER_SPECS } from '@/lib/data';
 import { CourseCard } from '@/components/CourseCard';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
@@ -23,7 +20,7 @@ export default async function HomePage() {
   const [featuredCourses, approvedFaqs] = await Promise.all([
     prisma.course.findMany({
       where: { featured: true },
-      orderBy: { studentsCount: 'desc' },
+      orderBy: { title: 'asc' },
       take: 4,
     }),
     prisma.faq.findMany({
@@ -88,16 +85,16 @@ export default async function HomePage() {
               {/* Trust Badges */}
               <div className="grid grid-cols-1 gap-3 border-t border-white/10 pt-6 sm:grid-cols-3">
                 <div className="flex items-center gap-2.5 text-xs font-medium text-slate-300">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-sprout-400" />
-                  Parent-Friendly Progress Visibility
+                  <Layers className="h-4 w-4 shrink-0 text-sprout-400" />
+                  Guided course paths
                 </div>
                 <div className="flex items-center gap-2.5 text-xs font-medium text-slate-300">
-                  <Sparkles className="h-4 w-4 shrink-0 text-sprout-400" />
-                  2-Min AI Agent + Admin Reply SLA
+                  <Database className="h-4 w-4 shrink-0 text-sprout-400" />
+                  Practice with live applications
                 </div>
                 <div className="flex items-center gap-2.5 text-xs font-medium text-slate-300">
-                  <Server className="h-4 w-4 shrink-0 text-teal-400" />
-                  100% Real Server Apps (No Fluff)
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+                  Clear learning outcomes
                 </div>
               </div>
             </div>
@@ -216,7 +213,7 @@ export default async function HomePage() {
                 step: '03',
                 icon: Users,
                 title: 'Ask Questions & Track Progress',
-                desc: 'Submit any question to receive a ticket ID, 2-minute AI Agent triage, and direct Team GenAI Sprout follow-up while parents monitor progress.',
+                desc: 'Submit a question, receive a ticket ID, and follow responses from your learner dashboard.',
               },
             ].map((item) => (
               <div key={item.step} className="card-surface p-7">
@@ -310,39 +307,59 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
+      {/* LEARNING BENEFITS */}
       <section className="bg-navy-950 py-16 text-white lg:py-20">
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
             <span className="rounded-full bg-sprout-500/20 px-3 py-1 text-xs font-semibold text-sprout-300">
-              Trusted by Students & Parents
+              Learning Benefits
             </span>
             <h2 className="mt-3 font-heading text-3xl font-bold text-white sm:text-4xl">
-              Real Outcomes Across Ages & Goals
+              Spend less time setting up and more time learning
             </h2>
+            <p className="mt-3 text-slate-300">
+              Guided courses connect concepts to working applications, so you can focus on
+              understanding and practice instead of piecing together disconnected examples.
+            </p>
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((t) => (
+            {[
+              {
+                icon: Layers,
+                title: 'Time Saving',
+                description:
+                  'Guided modules and live examples mean less time piecing together a learning setup. Actual time saved varies.',
+              },
+              {
+                icon: Database,
+                title: 'Cost Saving',
+                description:
+                  'Explore self-hosted apps before choosing separate lab tools. Cost impact depends on your hardware and providers.',
+              },
+              {
+                icon: CheckCircle2,
+                title: 'Token Saving',
+                description:
+                  'Reusable prompts and structured outputs can help avoid repeated prompting. Token use varies by model and task.',
+              },
+            ].map((benefit) => (
               <div
-                key={t.name}
-                className="flex flex-col justify-between rounded-2xl border border-navy-800 bg-navy-900/80 p-6"
+                key={benefit.title}
+                className="rounded-2xl border border-navy-800 bg-navy-900/80 p-6"
               >
-                <p className="text-sm leading-relaxed text-slate-300">“{t.quote}”</p>
-                <div className="mt-6 flex items-center gap-3.5 border-t border-navy-800 pt-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={t.avatar}
-                    alt={t.name}
-                    className="h-11 w-11 rounded-full object-cover ring-2 ring-sprout-500/40"
-                  />
-                  <div>
-                    <p className="font-heading text-sm font-bold text-white">{t.name}</p>
-                    <p className="text-xs text-sprout-300">{t.role}</p>
-                  </div>
-                </div>
+                <benefit.icon className="h-6 w-6 text-sprout-300" />
+                <h3 className="mt-4 font-heading text-lg font-bold text-white">{benefit.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  {benefit.description}
+                </p>
               </div>
             ))}
+          </div>
+          <div className="mt-8 text-center">
+            <Link href="/benefits" className="text-sm font-semibold text-sprout-300 hover:text-white">
+              Explore learning benefits <ArrowRight className="ml-1 inline h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>
@@ -384,13 +401,13 @@ export default async function HomePage() {
                   Ready to Grow Your AI & Engineering Skills?
                 </h2>
                 <p className="max-w-2xl text-sm text-slate-200 sm:text-base">
-                  Create your free GenAI Sprout account in 30 seconds, enroll in our courses,
-                  explore all 11+ live server apps, or reach Team GenAI Sprout at{' '}
+                  Create a GenAI Sprout account, enroll in courses, explore live server apps, or
+                  reach Team GenAI Sprout at{' '}
                   <span className="font-semibold text-sprout-200">hello@genaisprout.com</span>.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1 text-xs text-sprout-200">
                   <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 text-sprout-300" /> Free Explorer tier available
+                    <CheckCircle2 className="h-4 w-4 text-sprout-300" /> Progress dashboard
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-sprout-300" /> Instant ticket confirmation
@@ -402,7 +419,7 @@ export default async function HomePage() {
               </div>
               <div className="flex flex-col gap-3 sm:flex-row lg:col-span-4 lg:flex-col">
                 <Link href="/signup" className="btn-primary justify-center py-3.5 text-center">
-                  Create Free Account
+                  Create Account
                 </Link>
                 <Link
                   href="/contact"

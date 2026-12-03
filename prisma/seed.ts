@@ -17,8 +17,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1000&q=80',
     lessons: 14,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.9,
-    studentsCount: 312,
     linkedApp: 'Tamil Heritage Portal',
     featured: true,
     outcomes: [
@@ -68,8 +66,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80',
     lessons: 16,
     instructor: 'Manivasagam Karunakaran',
-    rating: 5.0,
-    studentsCount: 248,
     linkedApp: 'Thirukkural Search (Smart / Keyword / Semantic)',
     featured: true,
     outcomes: [
@@ -118,8 +114,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1000&q=80',
     lessons: 18,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.9,
-    studentsCount: 418,
     linkedApp: 'Solar Shorts Agent Studio',
     featured: true,
     outcomes: [
@@ -168,8 +162,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1000&q=80',
     lessons: 15,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.8,
-    studentsCount: 365,
     linkedApp: 'Prompt Generator',
     featured: false,
     outcomes: [
@@ -210,8 +202,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80',
     lessons: 20,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.9,
-    studentsCount: 290,
     linkedApp: 'DataProfiler',
     featured: true,
     outcomes: [
@@ -260,8 +250,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1000&q=80',
     lessons: 16,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.9,
-    studentsCount: 205,
     linkedApp: 'Linux Dashboard',
     featured: false,
     outcomes: [
@@ -302,8 +290,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1000&q=80',
     lessons: 22,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.9,
-    studentsCount: 334,
     linkedApp: 'Timesheet Tracking',
     featured: false,
     outcomes: [
@@ -344,8 +330,6 @@ const COURSES_SEED = [
       'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80',
     lessons: 12,
     instructor: 'Manivasagam Karunakaran',
-    rating: 4.8,
-    studentsCount: 196,
     linkedApp: 'Fitness Tracker',
     featured: false,
     outcomes: [
@@ -535,7 +519,7 @@ async function main() {
       name: 'Karthik Ramanathan',
       email: 'karthik.parent@genaisprout.com',
       category: 'Admission',
-      subject: 'Family Plan visibility for two kids aged 11 and 14',
+      subject: 'Parent visibility for two kids aged 11 and 14',
       message:
         'Hello, I want to enroll my two children in Tamil Heritage and Python/Data courses. Can parents see what courses they are enrolled in and their support questions?',
       priority: 'Medium',
@@ -544,7 +528,7 @@ async function main() {
       replySender: 'AGENT',
       replyName: 'Team GenAI Sprout',
       replyMessage:
-        'Hi Karthik Ramanathan,\n\nThank you for contacting GenAI Sprout Learning Academy regarding "Family Plan visibility for two kids aged 11 and 14".\n\nOur Family Plan ($34/mo) supports up to 4 individual learner profiles with Parent Progress Digests, kid-safe Tamil Heritage & Thirukkural tracks, and full visibility into enrolled courses and submitted questions.\n\nHow many total profiles would you like to configure first, and would your kids prefer starting with Tamil Heritage or Coding & Home Lab?\n\nTeam GenAI Sprout — support@genaisprout.com',
+        'Hi Karthik Ramanathan,\n\nThank you for contacting GenAI Sprout Learning Academy regarding parent visibility for your children. Students can link a parent email in their dashboard to share course and progress updates.\n\nWhich courses are your children interested in exploring first?\n\nTeam GenAI Sprout — support@genaisprout.com',
     },
     {
       ticketId: 'REQ-1004',
@@ -642,7 +626,7 @@ async function main() {
     {
       question: 'Can parents track what their kids are learning?',
       answer:
-        'Yes! Students can link a parent email in their dashboard, and our Family Plan provides visibility into enrolled courses, lesson completion progress, study timesheets, and submitted questions.',
+        'Students can link a parent email in their dashboard to share course and progress updates.',
       category: 'Admission',
       approved: true,
       suggestedByAgent: false,
@@ -651,7 +635,7 @@ async function main() {
     {
       question: 'How fast do I get a reply when I ask a question?',
       answer:
-        'Our Muse Agent checks the request inbox every 2 minutes to provide immediate, topic-specific guidance, and Team GenAI Sprout reviews and follows up on threads directly.',
+        'Questions can be submitted through the support form and tracked from a learner dashboard.',
       category: 'Technical Help',
       approved: true,
       suggestedByAgent: false,

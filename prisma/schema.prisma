@@ -44,8 +44,8 @@ model Course {
   image         String
   lessons       Int
   instructor    String       @default("Manivasagam Karunakaran")
-  rating        Float        @default(4.9)
-  studentsCount Int          @default(140) @map("students_count")
+  rating        Float        @default(0) @ignore
+  studentsCount Int          @default(0) @map("students_count") @ignore
   outcomes      Json         @default("[]")
   curriculum    Json         @default("[]")
   linkedApp     String?      @map("linked_app")

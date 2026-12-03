@@ -8,7 +8,6 @@ import {
   Clock,
   GraduationCap,
   PlayCircle,
-  Star,
   Terminal,
   MessageSquarePlus,
 } from 'lucide-react';
@@ -66,7 +65,9 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     isEnrolled = Boolean(existing);
   }
 
-  const outcomes = Array.isArray(course.outcomes) ? (course.outcomes as string[]) : [];
+  const outcomes = Array.isArray(course.outcomes)
+    ? course.outcomes.filter((outcome): outcome is string => typeof outcome === 'string')
+    : [];
   const curriculum = Array.isArray(course.curriculum)
     ? (course.curriculum as unknown as CurriculumModule[])
     : [];
@@ -114,8 +115,8 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
 
               <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-slate-200">
                 <span className="inline-flex items-center gap-1.5">
-                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  <strong>{course.rating.toFixed(1)}</strong> ({course.studentsCount} learners)
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-sprout-300" />
+                  <span>{outcomes[0] ?? 'Explore the course learning outcomes below'}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4 text-sprout-300" />
