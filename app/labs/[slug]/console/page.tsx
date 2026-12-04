@@ -6,7 +6,7 @@ import { LabConsoleFrame } from '@/components/LabConsoleFrame';
 import { getAuthSession } from '@/lib/auth';
 import { findDatabaseLab, LABS_INDEX_LINK } from '@/lib/lab-registry';
 import { getLabLoginPath } from '@/lib/lab-navigation';
-import { getLabAvailability, parseLabConfiguration } from '@/lib/labs';
+import { getLabAvailability } from '@/lib/labs';
 
 export const metadata: Metadata = {
   title: 'Database Lab Console',
@@ -44,16 +44,7 @@ export default async function LabConsolePage({ params }: { params: { slug: strin
     );
   }
 
-  const configuration = parseLabConfiguration(lab, process.env, process.env.NODE_ENV);
-  if (!configuration.url) {
-    return (
-      <div className="container-page flex min-h-screen items-center justify-center">
-        <p role="status" className="text-sm text-slate-600">This lab is temporarily unavailable.</p>
-      </div>
-    );
-  }
-
   return (
-    <LabConsoleFrame url={configuration.url} title={lab.name} backHref={LABS_INDEX_LINK.href} />
+    <LabConsoleFrame slug={lab.slug} title={lab.name} backHref={LABS_INDEX_LINK.href} />
   );
 }
