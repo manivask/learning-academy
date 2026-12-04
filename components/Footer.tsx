@@ -87,11 +87,6 @@ export function Footer() {
                   Create Account
                 </Link>
               </li>
-              <li>
-                <Link href="/admin" className="hover:text-sprout-400 transition-colors">
-                  Admin & AI Inbox
-                </Link>
-              </li>
             </ul>
           </div>
 
