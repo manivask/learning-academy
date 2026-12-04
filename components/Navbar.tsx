@@ -13,11 +13,13 @@ import {
   MessageSquarePlus,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { LABS_INDEX_LINK } from '@/lib/lab-registry';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
   { href: '/apps', label: 'Live Lab' },
+  LABS_INDEX_LINK,
   { href: '/about', label: 'About' },
   { href: '/benefits', label: 'Learning Benefits' },
   { href: '/contact', label: 'Ask a Question' },

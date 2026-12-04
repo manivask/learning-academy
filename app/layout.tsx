@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Sora, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/Providers';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { SiteChrome } from '@/components/SiteChrome';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -67,9 +66,9 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${sora.variable} ${jakarta.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
         <Providers>
-          <Navbar />
+          <SiteChrome position="header" />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <SiteChrome position="footer" />
         </Providers>
       </body>
     </html>

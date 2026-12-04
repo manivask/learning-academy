@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Server, ShieldCheck, Cpu, Mail, Globe } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { LABS_INDEX_LINK } from '@/lib/lab-registry';
 
 export function Footer() {
   return (
@@ -46,6 +47,11 @@ export function Footer() {
               <li>
                 <Link href="/apps" className="hover:text-sprout-400 transition-colors">
                   Our Apps / Live Lab
+                </Link>
+              </li>
+              <li>
+                <Link href={LABS_INDEX_LINK.href} className="hover:text-sprout-400 transition-colors">
+                  {LABS_INDEX_LINK.label}
                 </Link>
               </li>
               <li>

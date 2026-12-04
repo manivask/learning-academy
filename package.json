@@ -23,6 +23,8 @@
     "@prisma/client": "^5.22.0"
   },
   "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-next": "14.2.35",
     "@electric-sql/pglite": "^0.6.1",
     "@electric-sql/pglite-socket": "^0.3.1",
     "@types/bcryptjs": "^2.4.6",

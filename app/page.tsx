@@ -13,11 +13,14 @@ import { prisma } from '@/lib/prisma';
 import { PLATFORM_STATS, SERVER_SPECS } from '@/lib/data';
 import { CourseCard } from '@/components/CourseCard';
 import { FaqAccordion } from '@/components/FaqAccordion';
+import { LabCard } from '@/components/LabCard';
+import { DATABASE_LABS, LABS_INDEX_LINK } from '@/lib/lab-registry';
+import { getAllLabAvailabilities } from '@/lib/labs';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [featuredCourses, approvedFaqs] = await Promise.all([
+  const [featuredCourses, approvedFaqs, labAvailability] = await Promise.all([
     prisma.course.findMany({
       where: { featured: true },
       orderBy: { title: 'asc' },
@@ -28,6 +31,7 @@ export default async function HomePage() {
       orderBy: { createdAt: 'asc' },
       take: 6,
     }),
+    getAllLabAvailabilities(),
   ]);
 
   return (
@@ -360,6 +364,37 @@ export default async function HomePage() {
             <Link href="/benefits" className="text-sm font-semibold text-sprout-300 hover:text-white">
               Explore learning benefits <ArrowRight className="ml-1 inline h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* DATABASE LABS */}
+      <section className="bg-slate-50 py-16 lg:py-20">
+        <div className="container-page">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="inline-flex rounded-full bg-sprout-100 px-3 py-1 text-xs font-semibold text-sprout-800">
+                Read-only practice with sample data
+              </span>
+              <h2 className="mt-3 font-heading text-3xl font-bold text-navy-900 sm:text-4xl">
+                Database Labs
+              </h2>
+              <p className="mt-2 max-w-2xl text-slate-600">
+                Explore focused SQL and document database practice consoles.
+              </p>
+            </div>
+            <Link href={LABS_INDEX_LINK.href} className="btn-secondary shrink-0">
+              Browse Database Labs <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {DATABASE_LABS.map((lab) => (
+              <LabCard
+                key={lab.slug}
+                lab={lab}
+                availability={labAvailability[lab.slug] ?? { status: 'unavailable' }}
+              />
+            ))}
           </div>
         </div>
       </section>
