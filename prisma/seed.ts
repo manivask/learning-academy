@@ -362,68 +362,29 @@ const COURSES_SEED = [
 async function main() {
   console.log('Seeding GenAI Sprout Learning Academy database...');
 
-  const adminPasswordHash = await bcrypt.hash('Admin123!', 10);
-  const studentPasswordHash = await bcrypt.hash('Student123!', 10);
-
-  // 1. Admin User
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@genaisprout.com' },
-    update: {
-      name: 'Manivasagam Karunakaran',
-      role: Role.ADMIN,
-      emailVerified: true,
-    },
-    create: {
-      name: 'Manivasagam Karunakaran',
-      email: 'admin@genaisprout.com',
-      passwordHash: adminPasswordHash,
-      role: Role.ADMIN,
-      emailVerified: true,
-      bio: 'Founder & Lead Architect of GenAI Sprout Learning Academy. Building real-world apps on Ubuntu home servers.',
-    },
-  });
-
-  // 2. Three Demo Students
-  const studentConfigs = [
-    {
-      name: 'Ananya Sundaram',
-      email: 'ananya@genaisprout.com',
-      parentEmail: 'karthik.parent@genaisprout.com',
-      bio: 'High school builder exploring AI Video Creation and Next.js full-stack labs.',
-    },
-    {
-      name: 'Arjun Krishnan',
-      email: 'arjun@genaisprout.com',
-      parentEmail: 'lakshmi.parent@genaisprout.com',
-      bio: 'Learning Tamil Heritage, Thirukkural Search, and Python data profiling.',
-    },
-    {
-      name: 'Priya Nair',
-      email: 'priya@genaisprout.com',
-      parentEmail: null,
-      bio: 'Self-taught developer mastering PostgreSQL, Docker, and home-lab engineering.',
-    },
-  ];
-
-  const students = [];
-  for (const s of studentConfigs) {
-    const user = await prisma.user.upsert({
-      where: { email: s.email },
-      update: { name: s.name, emailVerified: true },
+  // 1. Optional admin user, created only from explicit environment
+  // variables. No default or hardcoded credentials are ever seeded.
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (seedAdminEmail && seedAdminPassword) {
+    const adminPasswordHash = await bcrypt.hash(seedAdminPassword, 10);
+    await prisma.user.upsert({
+      where: { email: seedAdminEmail },
+      update: { role: Role.ADMIN, emailVerified: true },
       create: {
-        name: s.name,
-        email: s.email,
-        passwordHash: studentPasswordHash,
-        role: Role.STUDENT,
+        name: process.env.SEED_ADMIN_NAME?.trim() || 'Admin',
+        email: seedAdminEmail,
+        passwordHash: adminPasswordHash,
+        role: Role.ADMIN,
         emailVerified: true,
-        parentEmail: s.parentEmail,
-        bio: s.bio,
       },
     });
-    students.push(user);
+    console.log('Seed admin user ensured from SEED_ADMIN_EMAIL.');
+  } else {
+    console.log('Skipping admin seed: SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD not set.');
   }
 
-  // 3. Seed 8 Courses
+  // 2. Seed 8 Courses
   const courses = [];
   for (const c of COURSES_SEED) {
     const course = await prisma.course.upsert({
@@ -447,172 +408,14 @@ async function main() {
     courses.push(course);
   }
 
-  // 4. Enroll demo students in courses
-  const enrollmentPairs = [
-    { userId: students[0].id, courseId: courses[2].id, progress: 65 },
-    { userId: students[0].id, courseId: courses[6].id, progress: 40 },
-    { userId: students[1].id, courseId: courses[0].id, progress: 80 },
-    { userId: students[1].id, courseId: courses[1].id, progress: 50 },
-    { userId: students[2].id, courseId: courses[4].id, progress: 75 },
-    { userId: students[2].id, courseId: courses[5].id, progress: 30 },
-  ];
-
-  for (const pair of enrollmentPairs) {
-    await prisma.enrollment.upsert({
-      where: {
-        userId_courseId: {
-          userId: pair.userId,
-          courseId: pair.courseId,
-        },
-      },
-      update: { progress: pair.progress },
-      create: pair,
-    });
-  }
-
-  // 5. Default Settings
+  // 3. Default Settings
   await prisma.appSetting.upsert({
     where: { key: 'autoReplyEnabled' },
     update: {},
     create: { key: 'autoReplyEnabled', value: 'true' },
   });
 
-  // 6. Seed 5 Sample Requests with Replies + Agent Logs
-  const sampleRequests = [
-    {
-      ticketId: 'REQ-1001',
-      userId: students[1].id,
-      name: 'Arjun Krishnan',
-      email: 'arjun@genaisprout.com',
-      category: 'Course Question',
-      subject: 'How does semantic search work in Thirukkural Search?',
-      message:
-        'Hi! I tried searching for "kindness" in the Thirukkural Search app and got relevant couplets even when the exact word was missing. Which lesson explains how that works?',
-      priority: 'Medium',
-      status: 'Replied',
-      agentConfidence: 0.95,
-      replySender: 'AGENT',
-      replyName: 'Team GenAI Sprout',
-      replyMessage:
-        'Hi Arjun Krishnan,\n\nThank you for contacting GenAI Sprout Learning Academy regarding "How does semantic search work in Thirukkural Search?".\n\nOur Thirukkural Search engine indexes all 1,330 couplets across Aram, Porul, and Inbam with Keyword, Smart, and Semantic search modes. Module 2 ("Smart, Keyword & Semantic Search Lab") in the Thirukkural Wisdom course walks step-by-step through how vector embeddings match concepts like kindness and gratitude.\n\nWould you like me to share the direct starter lesson link or recommend a weekend project using the Kural dataset?\n\nTeam GenAI Sprout — support@genaisprout.com',
-    },
-    {
-      ticketId: 'REQ-1002',
-      userId: students[0].id,
-      name: 'Ananya Sundaram',
-      email: 'ananya@genaisprout.com',
-      category: 'Technical Help',
-      subject: 'Solar Shorts Agent Studio voiceover timing question',
-      message:
-        'When I generate a 45-second script in Solar Shorts Agent Studio, should I keep narration under 105 words so the FFmpeg captions stay in sync?',
-      priority: 'High',
-      status: 'Replied',
-      agentConfidence: 0.93,
-      replySender: 'ADMIN',
-      replyName: 'Manivasagam Karunakaran (Admin)',
-      replyMessage:
-        'Hi Ananya! Great catch—yes, keeping your generated script between 95 and 110 words gives the TTS voiceover natural pauses and keeps FFmpeg subtitle timestamps crisp for 45-second vertical shorts. Try setting the pace preset to "Clear Educator" in Module 2. Let me know how your next render turns out!',
-    },
-    {
-      ticketId: 'REQ-1003',
-      userId: null,
-      name: 'Karthik Ramanathan',
-      email: 'karthik.parent@genaisprout.com',
-      category: 'Admission',
-      subject: 'Parent visibility for two kids aged 11 and 14',
-      message:
-        'Hello, I want to enroll my two children in Tamil Heritage and Python/Data courses. Can parents see what courses they are enrolled in and their support questions?',
-      priority: 'Medium',
-      status: 'Replied',
-      agentConfidence: 0.96,
-      replySender: 'AGENT',
-      replyName: 'Team GenAI Sprout',
-      replyMessage:
-        'Hi Karthik Ramanathan,\n\nThank you for contacting GenAI Sprout Learning Academy regarding parent visibility for your children. Students can link a parent email in their dashboard to share course and progress updates.\n\nWhich courses are your children interested in exploring first?\n\nTeam GenAI Sprout — support@genaisprout.com',
-    },
-    {
-      ticketId: 'REQ-1004',
-      userId: students[2].id,
-      name: 'Priya Nair',
-      email: 'priya@genaisprout.com',
-      category: 'App Feedback',
-      subject: 'Love DataProfiler + DB Dashboard integration',
-      message:
-        'DataProfiler saved me hours while inspecting a messy 50,000-row CSV! Would love a quick dark-table export button in DB Dashboard too.',
-      priority: 'Low',
-      status: 'In Progress',
-      agentConfidence: 0.88,
-      replySender: 'ADMIN',
-      replyName: 'Manivasagam Karunakaran (Admin)',
-      replyMessage:
-        'Thanks so much for the feedback, Priya! Adding a one-click CSV/Markdown snapshot export to DB Dashboard is now on our home-server sprint board. Would you prefer JSON or CSV export first?',
-    },
-    {
-      ticketId: 'REQ-1005',
-      userId: null,
-      name: 'Rohan Mehta',
-      email: 'rohan.mehta@genaisprout.com',
-      category: 'Technical Help',
-      subject: 'Docker volume mount path on Ubuntu home server',
-      message:
-        'I am following the Coding & Home Lab guide on my Ubuntu machine. Should PostgreSQL data always be mounted to /data/learning-academy to survive container rebuilds?',
-      priority: 'Medium',
-      status: 'New',
-      agentConfidence: null,
-      replySender: null,
-      replyName: null,
-      replyMessage: null,
-    },
-  ];
-
-  for (const item of sampleRequests) {
-    const existing = await prisma.request.findUnique({
-      where: { ticketId: item.ticketId },
-    });
-
-    if (!existing) {
-      const createdReq = await prisma.request.create({
-        data: {
-          ticketId: item.ticketId,
-          userId: item.userId,
-          name: item.name,
-          email: item.email,
-          category: item.category,
-          subject: item.subject,
-          message: item.message,
-          priority: item.priority,
-          status: item.status,
-          agentConfidence: item.agentConfidence,
-          agentDraft: item.replySender === 'AGENT' ? item.replyMessage : null,
-        },
-      });
-
-      if (item.replySender && item.replyMessage && item.replyName) {
-        await prisma.reply.create({
-          data: {
-            requestId: createdReq.id,
-            senderType: item.replySender,
-            senderName: item.replyName,
-            message: item.replyMessage,
-            isDraft: false,
-          },
-        });
-      }
-
-      if (item.replySender === 'AGENT') {
-        await prisma.agentLog.create({
-          data: {
-            requestId: createdReq.id,
-            action: 'AUTO_REPLIED',
-            details: `Auto-replied to ${item.ticketId} (${item.category}) with confidence ${Math.round((item.agentConfidence ?? 0.9) * 100)}%`,
-            confidence: item.agentConfidence,
-          },
-        });
-      }
-    }
-  }
-
-  // 7. Seed FAQs (Approved + 1 Agent-Suggested awaiting Admin approval)
+  // 4. Seed FAQs (Approved + 1 Agent-Suggested awaiting Admin approval)
   const faqSeeds = [
     {
       question: 'What makes GenAI Sprout Learning Academy different from traditional video platforms?',
@@ -673,7 +476,7 @@ async function main() {
     });
   }
 
-  console.log(`Seed complete! Admin: ${admin.email}, Students: ${students.length}, Courses: ${courses.length}`);
+  console.log(`Seed complete! Courses: ${courses.length}`);
 }
 
 main()

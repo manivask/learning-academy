@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Lock, Mail } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { safeInternalCallbackUrl } from '@/lib/safe-redirect';
 
@@ -44,11 +44,6 @@ function LoginForm() {
     router.refresh();
   }
 
-  function fillDemo(demoEmail: string, demoPass: string) {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError(null);
-  }
 
   return (
     <div className="container-page py-14 lg:py-20">
@@ -125,30 +120,6 @@ function LoginForm() {
             </button>
           </form>
 
-          {/* Quick Demo Accounts */}
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Demo Accounts (1-Click Fill)
-            </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('ananya@genaisprout.com', 'Student123!')}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 hover:bg-teal-50 hover:border-teal-200 transition"
-              >
-                <User className="h-3.5 w-3.5 text-teal-600" />
-                Demo Student
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('admin@genaisprout.com', 'Admin123!')}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 hover:bg-navy-50 hover:border-navy-200 transition"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-navy-700" />
-                Demo Admin
-              </button>
-            </div>
-          </div>
         </div>
 
         <p className="text-center text-sm text-slate-600">

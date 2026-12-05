@@ -36,7 +36,7 @@ npm install
 # Terminal 1: Start local embedded PostgreSQL server (persisted in ./data/pgdata)
 npm run db:local
 
-# Terminal 2: Push Prisma schema, seed demo data, and start Next.js on port 5023
+# Terminal 2: Push Prisma schema, seed courses and FAQs, and start Next.js on port 5023
 npx prisma db push
 npm run db:seed
 npm run dev
@@ -45,12 +45,8 @@ npm run dev
 For local development, set `NEXTAUTH_URL="http://127.0.0.1:5023"` in `.env` and visit
 `http://127.0.0.1:5023`. For production, use `NEXTAUTH_URL="https://genaisprout.com"`.
 
-### Seeded Accounts
-- **Admin:** `admin@genaisprout.com` / `Admin123!`
-- **Demo Students:**
-  - `ananya@genaisprout.com` / `Student123!`
-  - `arjun@genaisprout.com` / `Student123!`
-  - `priya@genaisprout.com` / `Student123!`
+### Accounts
+No demo or default accounts are seeded. Learners create individual accounts via `/signup`. An admin can be seeded only by explicitly setting `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in the server `.env` before running the seed; never commit those values.
 
 ---
 
