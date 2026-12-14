@@ -24,10 +24,17 @@ model User {
   resetTokenExpiry  DateTime?    @map("reset_token_expiry")
   parentEmail       String?      @map("parent_email")
   bio               String?
+  timezone          String?      @default("America/New_York")
+  newsletterOptedIn Boolean      @default(false) @map("newsletter_opted_in")
+  newsletterConsentAt DateTime?  @map("newsletter_consent_at")
+  newsletterConsentSource String? @map("newsletter_consent_source")
+  newsletterUnsubscribedAt DateTime? @map("newsletter_unsubscribed_at")
+  isTest            Boolean      @default(false) @map("is_test")
   createdAt         DateTime     @default(now()) @map("created_at")
 
   enrollments       Enrollment[]
   requests          Request[]
+  newsletterSends   NewsletterSend[]
 
   @@map("users")
 }
@@ -146,4 +153,56 @@ model AppSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("app_settings")
+}
+
+// GenAI Sprout Daily issues. status: draft | approved | sending | sent | skipped.
+// No approved issue = no send (fail-closed). Cards JSON: exactly 5 cards
+// (category, headline, paragraph, sourceName/Url/Date, tryLearn, image*).
+model NewsletterIssue {
+  id          String   @id @default(cuid())
+  issueNumber Int      @unique @map("issue_number")
+  issueDate   DateTime @map("issue_date") @db.Date
+  subject     String
+  preheader   String?
+  intro       String?
+  cards       Json     @default("[]")
+  status      String   @default("draft")
+  approvedAt  DateTime? @map("approved_at")
+  approvedBy  String?  @map("approved_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  sends NewsletterSend[]
+
+  @@index([status, issueDate])
+  @@map("newsletter_issues")
+}
+
+// One row per (issue, recipient), claimed before any Resend call so retries
+// and restarts can never double-send. dedupeKey enforces uniqueness also for
+// the owner copy. status: queued | sending | sent | failed | uncertain.
+// "uncertain" = provider may have accepted; never auto-resent, review first.
+model NewsletterSend {
+  id                 String    @id @default(cuid())
+  issueId            String    @map("issue_id")
+  userId             String?   @map("user_id")
+  isOwnerCopy        Boolean   @default(false) @map("is_owner_copy")
+  recipientEmail     String    @map("recipient_email")
+  scheduledLocalDate DateTime  @map("scheduled_local_date") @db.Date
+  timezone           String
+  status             String    @default("queued")
+  dedupeKey          String    @unique @map("dedupe_key")
+  resendEmailId      String?   @map("resend_email_id")
+  error              String?
+  claimedAt          DateTime? @map("claimed_at")
+  sentAt             DateTime? @map("sent_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  issue NewsletterIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user  User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([issueId, userId])
+  @@index([status, createdAt])
+  @@map("newsletter_sends")
 }

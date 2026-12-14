@@ -26,6 +26,8 @@ export default async function DashboardPage() {
         emailVerified: true,
         parentEmail: true,
         bio: true,
+        timezone: true,
+        newsletterOptedIn: true,
       },
     }),
     prisma.enrollment.findMany({

@@ -36,6 +36,16 @@ services:
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-replace-with-openssl-rand-base64-32}
       AGENT_WATCHER_ENABLED: ${AGENT_WATCHER_ENABLED:-true}
       AGENT_INTERVAL_MS: ${AGENT_INTERVAL_MS:-120000}
+      AGENTS_ADMIN_LOG_URL: ${AGENTS_ADMIN_LOG_URL:-http://host.docker.internal:5030/api/logs}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-GenAI Sprout <hello@genaisprout.com>}
+      ADMIN_NOTIFICATION_EMAIL: ${ADMIN_NOTIFICATION_EMAIL:-manivask@gmail.com}
+      NEWSLETTER_FROM: ${NEWSLETTER_FROM:-GenAI Sprout Daily <newsletter@genaisprout.com>}
+      NEWSLETTER_REPLY_TO: ${NEWSLETTER_REPLY_TO:-hello@genaisprout.com}
+      NEWSLETTER_POSTAL_ADDRESS: ${NEWSLETTER_POSTAL_ADDRESS:-}
+      NEWSLETTER_SCHEDULER_ENABLED: ${NEWSLETTER_SCHEDULER_ENABLED:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - /data/learning-academy/uploads:/app/uploads
     networks:

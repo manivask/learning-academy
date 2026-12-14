@@ -9,14 +9,14 @@ export function Footer() {
       <div className="container-page py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-3">
+            <Link href="/" aria-label="GenAI Sprout Learning Academy home" className="flex shrink-0 items-center gap-3">
               <BrandLogo size={42} className="shrink-0" />
               <div>
-                <span className="block font-heading text-lg font-bold text-white">
+                <span className="block whitespace-nowrap font-heading text-lg font-bold text-white">
                   GenAI Sprout
                 </span>
-                <span className="block text-xs font-semibold text-sprout-400">
-                  GenAI Sprout Learning Academy
+                <span className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.18em] text-sprout-400">
+                  Learning Academy
                 </span>
               </div>
             </Link>
@@ -42,6 +42,21 @@ export function Footer() {
               <li>
                 <Link href="/courses" className="hover:text-sprout-400 transition-colors">
                   All Courses & Tracks
+                </Link>
+              </li>
+              <li>
+                <Link href="/products" className="hover:text-sprout-400 transition-colors">
+                  Products
+                </Link>
+              </li>
+              <li>
+                <Link href="/services" className="hover:text-sprout-400 transition-colors">
+                  Services
+                </Link>
+              </li>
+              <li>
+                <Link href="/solutions" className="hover:text-sprout-400 transition-colors">
+                  Solutions
                 </Link>
               </li>
               <li>
@@ -128,7 +143,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-navy-800 pt-8 text-xs text-slate-400 sm:flex-row">
           <p>© 2026 GenAI Sprout Learning Academy. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <a href="https://genaisprout.com" className="hover:text-white">
               genaisprout.com
             </a>

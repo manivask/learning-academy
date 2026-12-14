@@ -18,10 +18,12 @@ import { LABS_INDEX_LINK } from '@/lib/lab-registry';
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/courses', label: 'Courses' },
+  { href: '/products', label: 'Products' },
+  { href: '/services', label: 'Services' },
+  { href: '/solutions', label: 'Solutions' },
   { href: '/apps', label: 'Live Lab' },
   LABS_INDEX_LINK,
   { href: '/about', label: 'About' },
-  { href: '/benefits', label: 'Learning Benefits' },
   { href: '/contact', label: 'Ask a Question' },
 ];
 
@@ -35,30 +37,30 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
+        <Link href="/" aria-label="GenAI Sprout Learning Academy home" className="group flex shrink-0 items-center gap-2.5">
           <BrandLogo
             size={40}
             className="shrink-0 shadow-sm transition-transform group-hover:scale-105"
           />
           <div className="leading-tight">
-            <span className="block font-heading text-base font-bold text-navy-900 sm:text-lg">
+            <span className="block whitespace-nowrap font-heading text-base font-bold text-navy-900 sm:text-lg">
               GenAI Sprout
             </span>
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-sprout-600">
-              GenAI Sprout Learning Academy
+            <span className="block whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.18em] text-sprout-600">
+              Learning Academy
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary Navigation">
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors min-[1440px]:px-3.5 min-[1440px]:text-sm ${
                 isActive(item.href)
                   ? 'bg-sprout-50 text-sprout-700 font-semibold'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900'
@@ -70,7 +72,7 @@ export function Navbar() {
         </nav>
 
         {/* Auth Actions */}
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
           {status === 'loading' ? (
             <div className="h-9 w-36 animate-pulse rounded-xl bg-slate-100" />
           ) : session?.user ? (
@@ -78,7 +80,7 @@ export function Navbar() {
               {session.user.role === 'ADMIN' && (
                 <Link
                   href="/admin"
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                     pathname.startsWith('/admin')
                       ? 'bg-navy-900 text-white'
                       : 'border border-navy-200 bg-navy-50 text-navy-900 hover:bg-navy-100'
@@ -90,7 +92,7 @@ export function Navbar() {
               )}
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sprout-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sprout-700"
+                className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-sprout-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-sprout-700"
               >
                 <LayoutDashboard className="h-4 w-4" />
                 Dashboard
@@ -98,7 +100,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: '/' })}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900"
+                className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-navy-900"
                 title="Sign out"
               >
                 <LogOut className="h-4 w-4" />
@@ -109,11 +111,11 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-100"
+                className="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-slate-100"
               >
                 Log In
               </Link>
-              <Link href="/signup" className="btn-primary py-2">
+              <Link href="/signup" className="btn-primary whitespace-nowrap px-4 py-2">
                 Join
               </Link>
             </>
@@ -124,7 +126,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 lg:hidden"
+          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 xl:hidden"
           aria-label="Toggle Menu"
           aria-expanded={mobileOpen}
         >
@@ -134,7 +136,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 lg:hidden">
+        <div className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 xl:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
             {NAV_LINKS.map((item) => (
               <Link

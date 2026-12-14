@@ -48,6 +48,14 @@ export const metadata: Metadata = {
     url: 'https://www.genaisprout.com',
     siteName: 'GenAI Sprout Learning Academy',
     type: 'website',
+    images: [{ url: '/og-banner.png', width: 1200, height: 630, alt: 'GenAI Sprout Learning Academy' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GenAI Sprout Learning Academy | Learn AI. Grow Like a Sprout.',
+    description:
+      'Hands-on AI, coding, database, fitness, and Tamil heritage academy powered by 20+ live home-server apps.',
+    images: ['/og-banner.png'],
   },
   icons: {
     icon: [

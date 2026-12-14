@@ -1,6 +1,32 @@
 import { prisma } from '@/lib/prisma';
+import { sendEmail, notifyAdmin } from '@/lib/email';
 
 const AGENT_INTERVAL_MS = Number(process.env.AGENT_INTERVAL_MS || 120000);
+
+// Agents Admin log capture. Best-effort only: a logging failure must never
+// break request handling. No learner names, emails, or message text are sent.
+async function postAgentLog(activity: string, validations: string[], notes: string) {
+  const url =
+    process.env.AGENTS_ADMIN_LOG_URL || 'http://host.docker.internal:5030/api/logs';
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        agent: 'GenAI Sprout Watcher',
+        activity,
+        started_at: new Date().toISOString(),
+        ended_at: new Date().toISOString(),
+        validations,
+        status: 'done',
+        notes: notes.slice(0, 500),
+      }),
+      signal: AbortSignal.timeout(3000),
+    });
+  } catch {
+    // Intentionally silent: log capture is best-effort.
+  }
+}
 
 interface SmartReplyResult {
   reply: string;
@@ -270,7 +296,10 @@ export async function processSingleRequestWithAgent(requestId: string) {
   const alreadyHandled = req.replies.some((r) => r.senderType === 'AGENT' || r.senderType === 'ADMIN');
   if (alreadyHandled) return { skipped: true, ticketId: req.ticketId };
 
-  const autoReply = await isAutoReplyEnabled();
+  const spamLike = /seo|backlink|guest post|rank your|website traffic|digital marketing|promote your|buy followers/i.test(
+    `${req.subject} ${req.message}`
+  );
+  const autoReply = (await isAutoReplyEnabled()) && !spamLike;
   const smart = generateSmartReply({
     name: req.name,
     category: req.category,
@@ -308,6 +337,15 @@ export async function processSingleRequestWithAgent(requestId: string) {
       }),
     ]);
 
+    await sendEmail({
+      to: req.email,
+      subject: `Re: ${req.subject} (${req.ticketId})`,
+      text: `${smart.reply}\n\n— Team GenAI Sprout\nhttps://genaisprout.com`,
+    });
+    await notifyAdmin(
+      `Agent replied to ${req.ticketId}`,
+      `To: ${req.name} <${req.email}>\nSubject: ${req.subject}\nConfidence: ${(smart.confidence * 100).toFixed(0)}%\n\n${smart.reply}`
+    );
     return { ticketId: req.ticketId, mode: 'AUTO_REPLIED', confidence: smart.confidence };
   } else {
     await prisma.$transaction([
@@ -380,6 +418,18 @@ export async function runAgentScan(triggerSource: 'SCHEDULER' | 'MANUAL' = 'MANU
       confidence: processed.length > 0 ? 0.92 : 1.0,
     },
   });
+
+  if (processed.length > 0 || faqSuggested > 0) {
+    await postAgentLog(
+      `request scan (${triggerSource.toLowerCase()})`,
+      [
+        'request checked for existing reply',
+        'no private data exposed',
+        'reply recorded',
+      ],
+      `Scanned ${newRequests.length}, handled ${processed.length}, suggested ${faqSuggested} FAQ(s).`
+    );
+  }
 
   return {
     scanned: newRequests.length,

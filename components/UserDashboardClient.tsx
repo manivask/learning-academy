@@ -63,6 +63,8 @@ export interface DashboardProfile {
   emailVerified: boolean;
   parentEmail: string | null;
   bio: string | null;
+  timezone: string | null;
+  newsletterOptedIn: boolean;
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -100,6 +102,12 @@ export function UserDashboardClient({
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [verifyUrl, setVerifyUrl] = useState<string | null>(null);
+  const [newsletterOptedIn, setNewsletterOptedIn] = useState(initialProfile.newsletterOptedIn);
+  const [timezoneInput, setTimezoneInput] = useState(
+    initialProfile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
+  );
+  const [savingNewsletter, setSavingNewsletter] = useState(false);
+  const [newsletterMsg, setNewsletterMsg] = useState<string | null>(null);
 
   const selectedRequest = requests.find((r) => r.id === selectedRequestId) ?? requests[0] ?? null;
 
@@ -168,6 +176,39 @@ export function UserDashboardClient({
       }
     } finally {
       setSavingProfile(false);
+    }
+  }
+
+  async function handleNewsletterSave() {
+    setSavingNewsletter(true);
+    setNewsletterMsg(null);
+    try {
+      const res = await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'newsletter_preferences',
+          newsletterOptedIn,
+          timezone: timezoneInput,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.user) {
+        setProfile(data.user);
+        setNewsletterOptedIn(data.user.newsletterOptedIn);
+        setTimezoneInput(data.user.timezone ?? timezoneInput);
+        setNewsletterMsg(
+          data.user.newsletterOptedIn
+            ? 'You are subscribed to GenAI Sprout Daily at 10:00 a.m. your time.'
+            : 'You are unsubscribed from GenAI Sprout Daily.'
+        );
+      } else {
+        setNewsletterMsg(data.error || 'Could not update newsletter preferences.');
+      }
+    } catch {
+      setNewsletterMsg('Network error. Please try again.');
+    } finally {
+      setSavingNewsletter(false);
     }
   }
 
@@ -676,6 +717,55 @@ export function UserDashboardClient({
                 )}
               </div>
             )}
+
+            <div className="border-t border-slate-100 pt-4">
+              <h3 className="font-heading text-lg font-bold text-navy-900">GenAI Sprout Daily</h3>
+              <p className="mt-1 text-sm text-slate-600">
+                Top 5 AI stories in plain words, every morning. Only sent if you opt in.
+              </p>
+              {newsletterMsg && (
+                <div className="mt-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-medium text-teal-900">
+                  {newsletterMsg}
+                </div>
+              )}
+              <div className="mt-4 flex items-start gap-3">
+                <input
+                  id="profile-newsletter"
+                  type="checkbox"
+                  checked={newsletterOptedIn}
+                  onChange={(e) => setNewsletterOptedIn(e.target.checked)}
+                  className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-teal-600"
+                />
+                <label htmlFor="profile-newsletter" className="text-sm leading-relaxed text-slate-700">
+                  Email me the GenAI Sprout Daily — top 5 AI stories at 10:00 a.m. my time.
+                  Unsubscribe anytime.
+                </label>
+              </div>
+              <div className="mt-4">
+                <label htmlFor="profile-timezone" className="mb-1 block text-sm font-semibold text-navy-900">
+                  Your timezone
+                </label>
+                <input
+                  id="profile-timezone"
+                  type="text"
+                  value={timezoneInput}
+                  onChange={(e) => setTimezoneInput(e.target.value)}
+                  placeholder="e.g. America/New_York or Asia/Kolkata"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-teal-500"
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  Detected from your browser; edit if you travel or move.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleNewsletterSave}
+                disabled={savingNewsletter}
+                className="btn-primary mt-4"
+              >
+                {savingNewsletter ? 'Saving...' : 'Save Newsletter Preferences'}
+              </button>
+            </div>
           </div>
         </div>
       )}

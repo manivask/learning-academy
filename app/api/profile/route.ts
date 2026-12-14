@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { getAuthSession } from '@/lib/auth';
+import { optInToNewsletter, optOutOfNewsletter, validateTimezone } from '@/lib/newsletter';
 
 export async function GET() {
   const session = await getAuthSession();
@@ -19,6 +20,8 @@ export async function GET() {
       emailVerified: true,
       parentEmail: true,
       bio: true,
+      timezone: true,
+      newsletterOptedIn: true,
       createdAt: true,
     },
   });
@@ -35,6 +38,35 @@ export async function PATCH(req: Request) {
   try {
     const body = await req.json();
     const action = body.action as string | undefined;
+
+    if (action === 'newsletter_preferences') {
+      const optedIn = body.newsletterOptedIn === true;
+      const timezone = validateTimezone(body.timezone);
+      if (optedIn) {
+        await optInToNewsletter(session.user.id, 'profile', timezone);
+      } else {
+        await prisma.user.update({
+          where: { id: session.user.id },
+          data: { timezone },
+        });
+        await optOutOfNewsletter(session.user.id);
+      }
+      const user = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          emailVerified: true,
+          parentEmail: true,
+          bio: true,
+          timezone: true,
+          newsletterOptedIn: true,
+        },
+      });
+      return NextResponse.json({ user });
+    }
 
     if (action === 'resend_verification') {
       const token = crypto.randomBytes(24).toString('hex');
@@ -73,6 +105,8 @@ export async function PATCH(req: Request) {
         emailVerified: true,
         parentEmail: true,
         bio: true,
+        timezone: true,
+        newsletterOptedIn: true,
       },
     });
 

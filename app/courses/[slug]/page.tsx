@@ -14,6 +14,8 @@ import {
 import { prisma } from '@/lib/prisma';
 import { getAuthSession } from '@/lib/auth';
 import { EnrollButton } from '@/components/EnrollButton';
+import { CourseSlidePlayer, type CourseSlide } from '@/components/CourseSlidePlayer';
+import courseSlides from '@/lib/course-slides.json';
 
 export const dynamic = 'force-dynamic';
 
@@ -193,6 +195,14 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
                 ))}
               </div>
             </div>
+
+            <CourseSlidePlayer
+              slug={course.slug}
+              slides={
+                ((courseSlides as Record<string, CourseSlide[]>)[course.slug] ??
+                  []) as CourseSlide[]
+              }
+            />
 
             <div className="space-y-4">
               <h2 className="font-heading text-2xl font-bold text-navy-900">Course Curriculum</h2>

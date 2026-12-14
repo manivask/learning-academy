@@ -154,6 +154,41 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* PILLARS: LEARNING / PRODUCTS / SERVICES / SOLUTIONS */}
+      <section className="py-16 lg:py-20">
+        <div className="container-page">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex rounded-full bg-sprout-50 px-3 py-1 text-xs font-semibold text-sprout-700">
+              How GenAI Sprout Is Growing
+            </span>
+            <h2 className="mt-3 font-heading text-3xl font-bold text-navy-900 sm:text-4xl">
+              Learning First, Then Products, Services &amp; Solutions
+            </h2>
+            <p className="mt-3 text-slate-600">
+              We started by proving learning services with real courses and live apps. The same
+              apps are becoming products, the same playbooks are becoming services, and together
+              they form solutions for families, builders, creators and communities.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { href: '/courses', title: 'Learning Services', text: '8 courses with auto-playing slides, downloadable PPTX and paired live apps.' },
+              { href: '/products', title: 'Products', text: 'Database Labs, Shorts Studio, GIF Studio, AI Scout, Harness Engine and more — running live.' },
+              { href: '/services', title: 'Services', text: 'AI app building, home server setup, content automation and data solutions.' },
+              { href: '/solutions', title: 'Solutions', text: 'Paths for students & families, engineers, creators, small teams and communities.' },
+            ].map((pillar) => (
+              <Link key={pillar.href} href={pillar.href} className="card-surface block p-6 transition hover:shadow-lg">
+                <h3 className="font-heading text-xl font-bold text-navy-900">{pillar.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{pillar.text}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sprout-700">
+                  Explore <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* FEATURED COURSES */}
       <section className="py-16 lg:py-20">
         <div className="container-page">

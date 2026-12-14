@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { sendEmail, notifyAdmin } from '@/lib/email';
+import { validateTimezone } from '@/lib/newsletter';
 
 export async function POST(req: Request) {
   try {
@@ -10,6 +12,9 @@ export async function POST(req: Request) {
     const email = String(body.email ?? '').trim().toLowerCase();
     const password = String(body.password ?? '');
     const parentEmail = body.parentEmail ? String(body.parentEmail).trim().toLowerCase() : null;
+    // Newsletter consent is explicit opt-in only; anything but boolean true is no.
+    const newsletterOptIn = body.newsletterOptIn === true;
+    const timezone = validateTimezone(body.timezone);
 
     if (!name || name.length < 2) {
       return NextResponse.json({ error: 'Please enter your full name.' }, { status: 400 });
@@ -44,6 +49,10 @@ export async function POST(req: Request) {
         emailVerified: false,
         verificationToken,
         parentEmail: parentEmail || null,
+        timezone,
+        newsletterOptedIn: newsletterOptIn,
+        newsletterConsentAt: newsletterOptIn ? new Date() : null,
+        newsletterConsentSource: newsletterOptIn ? 'signup' : null,
       },
       select: {
         id: true,
@@ -51,12 +60,21 @@ export async function POST(req: Request) {
         email: true,
         role: true,
         emailVerified: true,
+        timezone: true,
+        newsletterOptedIn: true,
       },
     });
 
     const verifyPath = `/verify-email?token=${verificationToken}`;
-    console.log(
-      `[Email Verification Log] Simulated email to ${email}: From GenAI Sprout Learning Academy. Verify your account at ${verifyPath}`
+    const siteUrl = process.env.NEXTAUTH_URL || 'https://genaisprout.com';
+    await sendEmail({
+      to: email,
+      subject: 'Verify your GenAI Sprout account',
+      text: `Hi ${name},\n\nWelcome to GenAI Sprout Learning Academy. Please verify your email:\n${siteUrl}${verifyPath}\n\nLearn AI. Grow Like a Sprout.`,
+    });
+    await notifyAdmin(
+      'New registration',
+      `New user registered on genaisprout.com:\nName: ${name}\nEmail: ${email}\nTime: ${new Date().toISOString()}`
     );
 
     return NextResponse.json(

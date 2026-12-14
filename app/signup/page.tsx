@@ -12,6 +12,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [parentEmail, setParentEmail] = useState('');
+  const [newsletterOptIn, setNewsletterOptIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [verificationUrl, setVerificationUrl] = useState<string | null>(null);
@@ -43,6 +44,8 @@ export default function SignupPage() {
           email: email.trim().toLowerCase(),
           password,
           parentEmail: parentEmail.trim() || null,
+          newsletterOptIn,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
       const data = await res.json();
@@ -194,6 +197,20 @@ export default function SignupPage() {
                       className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                     />
                   </div>
+                </div>
+
+                <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                  <input
+                    id="signup-newsletter"
+                    type="checkbox"
+                    checked={newsletterOptIn}
+                    onChange={(e) => setNewsletterOptIn(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-teal-600"
+                  />
+                  <label htmlFor="signup-newsletter" className="text-sm leading-relaxed text-slate-700">
+                    Email me the GenAI Sprout Daily — top 5 AI stories at 10:00 a.m. my time.
+                    Unsubscribe anytime.
+                  </label>
                 </div>
 
                 <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-3">

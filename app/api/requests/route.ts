@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { sendEmail, notifyAdmin } from '@/lib/email';
 import { getAuthSession } from '@/lib/auth';
 import { REQUEST_CATEGORIES, REQUEST_PRIORITIES } from '@/lib/data';
 
@@ -101,9 +102,15 @@ export async function POST(req: Request) {
       },
     });
 
-    console.log(
-      `[Request Confirmation Log] From GenAI Sprout Learning Academy: created ${ticketId} from ${email}: ${subject}`
+    await notifyAdmin(
+      `New request ${ticketId}: ${subject}`,
+      `From: ${name} <${email}>\nCategory: ${safeCategory} | Priority: ${safePriority}\n\n${message}\n\nReview: https://genaisprout.com/admin`
     );
+    await sendEmail({
+      to: email,
+      subject: `We received your request (${ticketId})`,
+      text: `Hi ${name},\n\nThank you for contacting GenAI Sprout Learning Academy. Your ticket ${ticketId} (${subject}) was created and our team/agent will reply soon.\n\nLearn AI. Grow Like a Sprout.`,
+    });
 
     return NextResponse.json(
       {
